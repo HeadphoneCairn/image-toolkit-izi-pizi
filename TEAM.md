@@ -2,5 +2,7 @@
 
 | Name | GitHub username | Functions | Recipe |
 |---|---|---|---|
-| Piet Verhoeven | HeadphoneCairn |  |  |
-| Tetiana Shevchenko | Tetiana-Shevchenko |  |  |
+| Jozefina Gjelaj     | JGjelaj             | basics.py | |
+| Tobias Vandewinckel | TobiasVandewinckel  | colour.py + contact_sheet | |
+| Piet Verhoeven      | HeadphoneCairn      | masks.py + apply_recipe | |
+| Tetiana Shevchenko  | Tetiana-Shevchenko  | stats.py | |
