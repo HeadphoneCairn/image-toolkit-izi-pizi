@@ -16,11 +16,6 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
-    # TODO remove these asserts, think we don't need them
-    assert len(grey.shape) == 2, "expected grey image"
-    assert grey.dtype == np.uint8, "expected uint8 values" 
-    assert 0 <= level <= 255, "expected a level in [0, 255]"
-
     return grey >= level
 
 
@@ -36,7 +31,7 @@ def colour_mask(image, colour, tolerance):
         (|red - colour[0]| <= tolerance and the same for green and blue). tolerance 0 selects exactly that colour.
         Watch out: subtracting uint8 values wraps around.
     """
-    image16 = image.astype(np.uint16) # convert to 16 bit
+    image16 = image.astype(np.int16) # convert to SIGNED 16 bit
     mask = np.abs(image16 - colour) <= tolerance # use broadcasting
     return mask.all(axis=2)
 
