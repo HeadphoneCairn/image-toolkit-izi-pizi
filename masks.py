@@ -16,6 +16,7 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
+    # TODO remove these asserts, think we don't need them
     assert len(grey.shape) == 2, "expected grey image"
     assert grey.dtype == np.uint8, "expected uint8 values" 
     assert 0 <= level <= 255, "expected a level in [0, 255]"
