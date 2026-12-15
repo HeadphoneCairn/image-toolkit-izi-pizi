@@ -4,6 +4,9 @@ Conventions for all functions in this file:
 - A colour image is a uint8 array of shape (height, width, 3), a grey image of shape (height, width).
 - A mask is a bool array of shape (height, width): True for the pixels that are selected.
 - A function never changes its input.
+
+NOTE: I would prefer to do many verifications of input parameters (types), but it isn't specified,
+      so I guess the calling code will behave nicely.
 """
 import numpy as np
 
@@ -50,7 +53,7 @@ def apply_mask(image, mask, colour):
         ValueError if mask does not have the shape (h, w) of the image.
     """
     if  mask.shape != image.shape[0:2]:
-        raise ValueError(f"Mask dimensions {mask.shape} do not correspond to image dimensions {image.shape[0:2]}.")
+        raise ValueError(f"mask dimensions {mask.shape} do not correspond to image dimensions {image.shape[0:2]}")
     result = image.copy()
     result[mask] = colour  # if colour is not uint8, this will fail with a OverflowError
     return result
@@ -70,7 +73,12 @@ def green_screen(foreground, background, tolerance=80):
     Raises
         ValueError if the two images do not have the same shape.
     """
-    raise NotImplementedError
+    if  foreground.shape != background.shape:
+        raise ValueError(f"foreground dimensions {foreground.shape} do not correspond to background dimensions {background.shape}")
+    mask = colour_mask(foreground, (0, 255, 0), tolerance)
+    result = foreground.copy()
+    result[mask] = background[mask]
+    return result
 
 
 def bounding_box(mask):
