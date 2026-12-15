@@ -92,7 +92,13 @@ def bounding_box(mask):
         Example: a mask with True only at row 2, column 3 gives (2, 2, 3, 3).
         None if the mask contains no True value.
     """
-    raise NotImplementedError
+    if not mask.any():
+        return None
+    top = np.unravel_index(mask.argmax(), mask.shape)[0]
+    bottom = mask.shape[0] - 1 - np.unravel_index(mask[::-1].argmax(), mask.shape)[0]
+    left = np.unravel_index(mask.T.argmax(), mask.T.shape)[0]
+    right = mask.shape[1] - 1 - np.unravel_index(mask.T[::-1].argmax(), mask.T.shape)[0]
+    return top.item(), bottom.item(), left.item(), right.item()
 
 
 def posterize(image, levels):
