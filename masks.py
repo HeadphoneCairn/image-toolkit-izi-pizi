@@ -128,4 +128,8 @@ def posterize(image, levels):
     Raises
         ValueError if levels is smaller than 2 or larger than 256.
     """
-    raise NotImplementedError
+    if  levels < 2 or levels > 256:
+        raise ValueError(f"levels should be between 2 and 256, inclusive")
+    step = 256 // levels
+    table = np.minimum(np.arange(256, dtype=np.uint8) // step, levels - 1) * step
+    return table[image]
