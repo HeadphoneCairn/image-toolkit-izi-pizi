@@ -49,7 +49,11 @@ def apply_mask(image, mask, colour):
     Raises
         ValueError if mask does not have the shape (h, w) of the image.
     """
-    raise NotImplementedError
+    if  mask.shape != image.shape[0:2]:
+        raise ValueError(f"Mask dimensions {mask.shape} do not correspond to image dimensions {image.shape[0:2]}.")
+    result = image.copy()
+    result[mask] = colour  # if colour is not uint8, this will fail with a OverflowError
+    return result
 
 
 def green_screen(foreground, background, tolerance=80):
