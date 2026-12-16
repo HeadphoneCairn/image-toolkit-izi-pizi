@@ -48,6 +48,7 @@ import stats
 RECIPES = {
     'negative': [(colour.invert, {})],
     # add the recipes of the group below: one line per member
+    'test': [ (colour.invert, {}), (masks.posterize, {'levels': 3}) ], # piet temporary recipe
 }
 
 
@@ -74,7 +75,10 @@ def apply_recipe(image, steps):
     Rules
         The input image must not change. A loop over the steps is allowed (and needed).
     """
-    raise NotImplementedError
+    result = image.copy()
+    for function, kwargs in steps:
+        result = function(result, **kwargs)
+    return result
 
 
 def contact_sheet(images, columns, gap=4, background=255):
