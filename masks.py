@@ -4,9 +4,11 @@ Conventions for all functions in this file:
 - A colour image is a uint8 array of shape (height, width, 3), a grey image of shape (height, width).
 - A mask is a bool array of shape (height, width): True for the pixels that are selected.
 - A function never changes its input.
+
+NOTE: I would prefer to do many verifications of input parameters (types), but it isn't specified,
+      so I guess the calling code will behave nicely.
 """
 import numpy as np
-
 
 def threshold(grey, level):
     """Select the bright pixels of a grey image.
@@ -17,7 +19,7 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
-    raise NotImplementedError
+    return grey >= level
 
 
 def colour_mask(image, colour, tolerance):
@@ -32,7 +34,9 @@ def colour_mask(image, colour, tolerance):
         (|red - colour[0]| <= tolerance and the same for green and blue). tolerance 0 selects exactly that colour.
         Watch out: subtracting uint8 values wraps around.
     """
-    raise NotImplementedError
+    image16 = image.astype(np.int16) # convert to SIGNED 16 bit
+    mask = np.abs(image16 - colour) <= tolerance # use broadcasting
+    return mask.all(axis=2)
 
 
 def apply_mask(image, mask, colour):
@@ -48,7 +52,11 @@ def apply_mask(image, mask, colour):
     Raises
         ValueError if mask does not have the shape (h, w) of the image.
     """
-    raise NotImplementedError
+    if  mask.shape != image.shape[0:2]:
+        raise ValueError(f"mask dimensions {mask.shape} do not correspond to image dimensions {image.shape[0:2]}")
+    result = image.copy()
+    result[mask] = colour  # if colour is not uint8, this will fail with a OverflowError
+    return result
 
 
 def green_screen(foreground, background, tolerance=80):
@@ -65,7 +73,12 @@ def green_screen(foreground, background, tolerance=80):
     Raises
         ValueError if the two images do not have the same shape.
     """
-    raise NotImplementedError
+    if  foreground.shape != background.shape:
+        raise ValueError(f"foreground dimensions {foreground.shape} do not correspond to background dimensions {background.shape}")
+    mask = colour_mask(foreground, (0, 255, 0), tolerance)
+    result = foreground.copy()
+    result[mask] = background[mask]
+    return result
 
 
 def bounding_box(mask):
@@ -79,7 +92,13 @@ def bounding_box(mask):
         Example: a mask with True only at row 2, column 3 gives (2, 2, 3, 3).
         None if the mask contains no True value.
     """
-    raise NotImplementedError
+    if not mask.any():
+        return None
+    top = np.unravel_index(mask.argmax(), mask.shape)[0]
+    bottom = mask.shape[0] - 1 - np.unravel_index(mask[::-1].argmax(), mask.shape)[0]
+    left = np.unravel_index(mask.T.argmax(), mask.T.shape)[0]
+    right = mask.shape[1] - 1 - np.unravel_index(mask.T[::-1].argmax(), mask.T.shape)[0]
+    return top.item(), bottom.item(), left.item(), right.item()
 
 
 def posterize(image, levels):
@@ -109,4 +128,8 @@ def posterize(image, levels):
     Raises
         ValueError if levels is smaller than 2 or larger than 256.
     """
-    raise NotImplementedError
+    if  levels < 2 or levels > 256:
+        raise ValueError(f"levels should be between 2 and 256, inclusive")
+    step = 256 // levels
+    table = np.minimum(np.arange(256, dtype=np.uint8) // step, levels - 1) * step
+    return table[image]
