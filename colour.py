@@ -8,6 +8,7 @@ Conventions for all functions in this file:
   (in uint8, 250 + 10 = 4 and 5 - 10 = 251). Calculate in a larger dtype (int16 or float), then convert.
 - A function never changes its input.
 """
+from matplotlib import image
 import numpy as np
 
 SEPIA = np.array([[0.393, 0.769, 0.189],
@@ -48,8 +49,7 @@ def invert(image):
     Returns
         A new uint8 array, same shape: new = 255 - old (0 -> 255, 255 -> 0, 100 -> 155).
     """
-    return (255 - image.astype(np.int16)).clip(0, 255).astype(np.uint8)
-
+    return 255 - image
 
 def gamma(image, g):
     """Gamma correction: make the mid tones lighter (g < 1) or darker (g > 1); 0 and 255 stay the same.
@@ -78,7 +78,7 @@ def tint(image, factors):
         A new uint8 array of shape (h, w, 3): new red = factor_red * old red, and so on for green and blue;
         rounded with np.round and clipped to 0 - 255. Use broadcasting, no loop over the pixels or the channels.
     """
-    result = image * np.array(factors)
+    result = image.astype(np.int16) * np.array(factors)
     return np.clip(np.round(result), 0, 255).astype(np.uint8)
 
 
