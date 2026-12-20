@@ -8,7 +8,6 @@ Conventions for all functions in this file:
   (in uint8, 250 + 10 = 4 and 5 - 10 = 251). Calculate in a larger dtype (int16 or float), then convert.
 - A function never changes its input.
 """
-from matplotlib import image
 import numpy as np
 
 SEPIA = np.array([[0.393, 0.769, 0.189],
