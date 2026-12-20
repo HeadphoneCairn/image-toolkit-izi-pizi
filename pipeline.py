@@ -12,6 +12,7 @@ Everybody edits this file, so expect a merge conflict when you add your recipe: 
 (solve it by keeping all recipes). Loops over the steps of a recipe and over the images of a contact sheet are
 allowed here; loops over pixels are not.
 """
+import math
 import numpy as np
 
 import basics
@@ -115,4 +116,22 @@ def contact_sheet(images, columns, gap=4, background=255):
     Raises
         ValueError if images is empty or columns < 1.
     """
-    raise NotImplementedError
+    if len(images) == 0:
+        raise ValueError('expected at least one image')
+    if columns < 1:
+        raise ValueError('expected at least one column')
+    cell_height = max([image.shape[0] for image in images])
+    cell_width = max([image.shape[1] for image in images])
+    rows = math.ceil(len(images) / columns)
+    height = rows * cell_height + (rows + 1) * gap
+    width = columns * cell_width + (columns + 1) * gap    
+    result = np.full((height, width, 3), background, dtype=np.uint8)
+    for i, image in enumerate(images):
+        src = np.stack([image, image, image], axis=2) if image.ndim == 2 else image
+        grid_row = i // columns
+        grid_column = i % columns       
+        top = gap + grid_row * (cell_height + gap)
+        left = gap + grid_column * (cell_width + gap)
+        result[top:top+src.shape[0], left:left+src.shape[1]] = src
+    return result
+          
