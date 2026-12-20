@@ -24,7 +24,7 @@ def adjust_brightness(image, amount):
     Returns
         A new uint8 array, same shape: new = old + amount, clipped to 0 - 255 (250 + 10 -> 255, 5 - 10 -> 0).
     """
-    raise NotImplementedError
+    return np.clip(image.astype(np.int16) + amount, 0, 255).astype(np.uint8)
 
 
 def adjust_contrast(image, factor):
@@ -37,8 +37,8 @@ def adjust_contrast(image, factor):
         A new uint8 array, same shape: new = 128 + factor * (old - 128), rounded with np.round and clipped to
         0 - 255. Example with factor 2: 128 -> 128, 150 -> 172, 200 -> 255, 50 -> 0.
     """
-    raise NotImplementedError
-
+    return np.clip((128 + factor * (image.astype(np.int16) - 128)).round(), 0, 255).astype(np.uint8)
+    
 
 def invert(image):
     """The negative of the image.
@@ -48,8 +48,7 @@ def invert(image):
     Returns
         A new uint8 array, same shape: new = 255 - old (0 -> 255, 255 -> 0, 100 -> 155).
     """
-    raise NotImplementedError
-
+    return 255 - image
 
 def gamma(image, g):
     """Gamma correction: make the mid tones lighter (g < 1) or darker (g > 1); 0 and 255 stay the same.
@@ -63,7 +62,9 @@ def gamma(image, g):
     Raises
         ValueError if g <= 0.
     """
-    raise NotImplementedError
+    if g <= 0:
+        raise ValueError("g must be larger than 0")
+    return np.round(255 * (image / 255) ** g).astype(np.uint8)
 
 
 def tint(image, factors):
@@ -76,7 +77,8 @@ def tint(image, factors):
         A new uint8 array of shape (h, w, 3): new red = factor_red * old red, and so on for green and blue;
         rounded with np.round and clipped to 0 - 255. Use broadcasting, no loop over the pixels or the channels.
     """
-    raise NotImplementedError
+    result = image.astype(np.int16) * np.array(factors)
+    return np.clip(np.round(result), 0, 255).astype(np.uint8)
 
 
 def sepia(image):
@@ -92,7 +94,14 @@ def sepia(image):
         (the rows of the matrix SEPIA), rounded with np.round and clipped to 0 - 255.
         Example: the pixel (100, 100, 100) becomes (135, 120, 94). Use broadcasting, no loop over the pixels.
     """
-    raise NotImplementedError
+    pixels = image.astype(np.float32)
+
+    red = SEPIA[0, 0] * pixels[:, :, 0] + SEPIA[0, 1] * pixels[:, :, 1] + SEPIA[0, 2] * pixels[:, :, 2]
+    green = SEPIA[1, 0] * pixels[:, :, 0] + SEPIA[1, 1] * pixels[:, :, 1] + SEPIA[1, 2] * pixels[:, :, 2]
+    blue = SEPIA[2, 0] * pixels[:, :, 0] + SEPIA[2, 1] * pixels[:, :, 1] + SEPIA[2, 2] * pixels[:, :, 2]
+
+    result = np.stack((red, green, blue), axis=2)
+    return np.round(result).clip(0, 255).astype(np.uint8)
 
 
 def blend(a, b, alpha):
@@ -106,4 +115,9 @@ def blend(a, b, alpha):
     Raises
         ValueError if the shapes differ or if alpha is smaller than 0 or larger than 1.
     """
-    raise NotImplementedError
+    if a.shape != b.shape:
+        raise ValueError("The shapes are different")
+    if not (0 <= alpha <= 1):
+        raise ValueError("alpha must be between 0 and 1")
+    result = alpha * a + (1 - alpha) * b
+    return np.round(result).astype(np.uint8)
