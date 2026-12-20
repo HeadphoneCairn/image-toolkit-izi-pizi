@@ -18,7 +18,8 @@ def histogram(grey):
         A NumPy integer array of shape (256,): element v is the number of pixels with value v
         (0 if no pixel has that value). The sum of the result is h * w.
     """
-    raise NotImplementedError
+    counts = np.bincount(grey.ravel(), minlength=256)
+    return counts
 
 
 def channel_means(image):
