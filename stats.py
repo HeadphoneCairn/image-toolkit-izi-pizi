@@ -31,7 +31,8 @@ def channel_means(image):
         A NumPy float array of shape (3,): [mean of red, mean of green, mean of blue], over all pixels,
         rounded to 2 decimals.
     """
-    raise NotImplementedError
+    result = image.mean(axis=(0, 1)).round(2)
+    return result
 
 
 def brightness_stats(grey):
@@ -45,7 +46,14 @@ def brightness_stats(grey):
         'std' is the population standard deviation (NumPy's default, ddof=0).
         Example: {'min': 3, 'max': 250, 'mean': 127.41, 'median': 126.0, 'std': 73.9}
     """
-    raise NotImplementedError
+    result = {
+        'min': int(np.min(grey)),
+        'max': int(np.max(grey)),
+        'mean': float(np.mean(grey).round(2)),
+        'median': float(np.median(grey).round(2)),
+        'std': float(np.std(grey).round(2))
+    }
+    return result
 
 
 def auto_contrast(image):
