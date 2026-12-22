@@ -62,11 +62,11 @@ def crop(image, top, left, height, width):
         fit completely inside the image (top + height > h or left + width > w).
     """
     if height < 1 or width < 1: 
-        raise ValueError(f'height and width must be a least 1')
+        raise ValueError('height and width must be a least 1')
     if top < 0 or left < 0:
-        raise ValueError(f'top and left must be at least 0')
+        raise ValueError('top and left must be at least 0')
     if top + height > image.shape[0] or left + width > image.shape[1]:
-        raise ValueError(f'the rectangle doesn\'t completely fit inside the image')
+        raise ValueError('the rectangle doesn\'t completely fit inside the image')
     return image[top:top+height, left:left+width]  # return a view
 
 def flip(image, direction):
