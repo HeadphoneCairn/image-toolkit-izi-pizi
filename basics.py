@@ -69,6 +69,7 @@ def crop(image, top, left, height, width):
         raise ValueError('the rectangle doesn\'t completely fit inside the image')
     return image[top:top+height, left:left+width]  # return a view
 
+
 def flip(image, direction):
     """Mirror the image.
 
@@ -81,7 +82,12 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
-    raise NotImplementedError
+    if direction != 'horizontal' and direction != 'vertical':
+        raise ValueError('only \'horizontal\' and \'vertical\' are supported as direction')
+    if direction == 'horizontal':
+        return image[:, ::-1].copy()
+    else:
+        return image[::-1].copy()
 
 
 def rotate90(image):
