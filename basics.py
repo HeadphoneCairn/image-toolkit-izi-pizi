@@ -91,8 +91,7 @@ def rotate90(image):
                                               [6, 3]]
         Do not use np.rot90: combine a transpose (swap the first two axes) and a flip.
     """
-    raise NotImplementedError
-
+    return np.flip(image.swapaxes(0, 1), axis=1).copy()
 
 def thumbnail(image, factor):
     """A smaller version of the image: every factor-th row and every factor-th column.
@@ -106,8 +105,9 @@ def thumbnail(image, factor):
     Raises
         ValueError if factor is not an integer (e.g. 1.5) or is smaller than 1.
     """
-    raise NotImplementedError
-
+    if not isinstance(factor, int) or factor < 1:
+        raise ValueError("factor must be an integer of at least 1")
+    return image[::factor, ::factor].copy()
 
 def side_by_side(left, right, gap=0):
     """Put two images next to each other, with white columns between them.
@@ -121,4 +121,10 @@ def side_by_side(left, right, gap=0):
     Raises
         ValueError if the heights differ or if one image is colour and the other grey.
     """
-    raise NotImplementedError
+    if left.shape[0] != right.shape[0]:
+        raise ValueError("heights of the images must match")
+    if left.shape[2:] != right.shape[2:]:
+        raise ValueError("both images must be either colour or grey")
+    
+    white = np.full((left.shape[0], gap, *left.shape[2:]), 255, dtype=np.uint8)
+    return np.concatenate([left, white, right], axis=1)
