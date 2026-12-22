@@ -50,7 +50,7 @@ RECIPES = {
     'negative': [(colour.invert, {})],
     # add the recipes of the group below: one line per member
     'test': [ (colour.invert, {}), (masks.posterize, {'levels': 3}) ], # piet temporary recipe
-    'sepio_rotate': [(colour.sepia, {}), (basics.rotate90, {})], # Tobias recipe
+    'sepia_rotate': [(colour.sepia, {}), (basics.rotate90, {})], # Tobias recipe
 }
 
 
