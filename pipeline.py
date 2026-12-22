@@ -49,8 +49,8 @@ import stats
 RECIPES = {
     'negative': [(colour.invert, {})],
     # add the recipes of the group below: one line per member
-    'test': [ (colour.invert, {}), (masks.posterize, {'levels': 3}) ], # piet temporary recipe
     'sepia_rotate': [(colour.sepia, {}), (basics.rotate90, {})], # Tobias recipe
+    'grey_poster': [(basics.flip, {'direction': 'horizontal'}), (colour.adjust_brightness, {'amount': 50}), (colour.gamma, {'g': 1.2}), (masks.posterize, {'levels': 2}), (basics.to_grey, {})], # Piet recipe
 }
 
 
