@@ -62,7 +62,7 @@ def crop(image, top, left, height, width):
         fit completely inside the image (top + height > h or left + width > w).
     """
     if height < 1 or width < 1: 
-        raise ValueError('height and width must be a least 1')
+        raise ValueError('height and width must be at least 1')
     if top < 0 or left < 0:
         raise ValueError('top and left must be at least 0')
     if top + height > image.shape[0] or left + width > image.shape[1]:
