@@ -43,7 +43,8 @@ def to_grey(image):
         grey = 0.299 * red + 0.587 * green + 0.114 * blue, rounded with np.round.
         Example: the pixel (255, 255, 255) becomes 255, the pixel (255, 0, 0) becomes 76.
     """
-    raise NotImplementedError
+    grey = 0.299 * image[:, :, 0] + 0.587 * image[:, :, 1] + 0.114 * image[:, :, 2]
+    return grey.round().astype(np.uint8)  # clip is not needed
 
 
 def crop(image, top, left, height, width):
@@ -60,7 +61,13 @@ def crop(image, top, left, height, width):
         ValueError if height or width is smaller than 1, if top or left is negative, or if the rectangle does not
         fit completely inside the image (top + height > h or left + width > w).
     """
-    raise NotImplementedError
+    if height < 1 or width < 1: 
+        raise ValueError('height and width must be at least 1')
+    if top < 0 or left < 0:
+        raise ValueError('top and left must be at least 0')
+    if top + height > image.shape[0] or left + width > image.shape[1]:
+        raise ValueError('the rectangle doesn\'t completely fit inside the image')
+    return image[top:top+height, left:left+width]  # return a view
 
 
 def flip(image, direction):
@@ -75,7 +82,12 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
-    raise NotImplementedError
+    if direction != 'horizontal' and direction != 'vertical':
+        raise ValueError('only \'horizontal\' and \'vertical\' are supported as direction')
+    if direction == 'horizontal':
+        return image[:, ::-1].copy()
+    else:
+        return image[::-1].copy()
 
 
 def rotate90(image):
