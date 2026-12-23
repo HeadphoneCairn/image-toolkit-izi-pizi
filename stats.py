@@ -67,7 +67,17 @@ def auto_contrast(image):
         and the largest 255. A channel in which all values are equal (max == min) stays unchanged.
         Use keepdims or broadcasting, no loop over the channels.
     """
-    raise NotImplementedError
+    min_image = image.min(axis=(0, 1), keepdims=True)
+    max_image = image.max(axis=(0, 1), keepdims=True)
+    image_range = max_image - min_image
+
+    is_constant = image_range == 0
+    safe_range = np.where(is_constant, 1, image_range)
+
+    new_image = (image - min_image) / safe_range * 255
+    result = np.where(is_constant, image, np.round(new_image))
+
+    return result.astype(np.uint8)
 
 
 def difference(a, b):
