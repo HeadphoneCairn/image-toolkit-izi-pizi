@@ -18,7 +18,8 @@ def to_float(image):
         A new float64 array with the SAME shape as image: every value divided by 255
         (0 -> 0.0, 255 -> 1.0, 51 -> 0.2).
     """
-    raise NotImplementedError
+    result = image.astype(np.float64)
+    return result / 255
 
 
 def to_uint8(image):
@@ -30,7 +31,10 @@ def to_uint8(image):
         A new uint8 array with the SAME shape as image. Values below 0.0 are first set to 0.0, values above 1.0
         to 1.0 (clip); then multiply by 255 and round with np.round (0.5 -> 128, 1.0 -> 255, -0.3 -> 0, 7.0 -> 255).
     """
-    raise NotImplementedError
+    result = np.clip(image, 0, 1)
+    result = result * 255
+    result = np.round(result)
+    return result.astype(np.uint8)
 
 
 def to_grey(image):
