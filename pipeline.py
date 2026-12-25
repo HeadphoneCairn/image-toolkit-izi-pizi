@@ -49,8 +49,12 @@ import stats
 RECIPES = {
     'negative': [(colour.invert, {})],
     # add the recipes of the group below: one line per member
-    'sepia_rotate': [(colour.sepia, {}), (basics.rotate90, {})], # Tobias recipe
-    'grey_poster': [(basics.flip, {'direction': 'horizontal'}), (colour.adjust_brightness, {'amount': 50}), (colour.gamma, {'g': 1.2}), (masks.posterize, {'levels': 2}), (basics.to_grey, {})], # Piet recipe
+    # Tobias recipe
+    'sepia_rotate': [(colour.sepia, {}), (basics.rotate90, {})],
+    # Piet recipe
+    'grey_poster': [(basics.flip, {'direction': 'horizontal'}), (colour.adjust_brightness, {'amount': 50}), (colour.gamma, {'g': 1.2}), (masks.posterize, {'levels': 2}), (basics.to_grey, {})],
+    # Tetiana recipe
+    'mono_negative': [(colour.invert, {}), (basics.to_grey, {})],
 }
 
 
@@ -125,14 +129,14 @@ def contact_sheet(images, columns, gap=4, background=255):
     cell_width = max([image.shape[1] for image in images])
     rows = math.ceil(len(images) / columns)
     height = rows * cell_height + (rows + 1) * gap
-    width = columns * cell_width + (columns + 1) * gap    
+    width = columns * cell_width + (columns + 1) * gap
     result = np.full((height, width, 3), background, dtype=np.uint8)
     for i, image in enumerate(images):
-        src = np.stack([image, image, image], axis=2) if image.ndim == 2 else image
+        src = np.stack([image, image, image],
+                       axis=2) if image.ndim == 2 else image
         grid_row = i // columns
-        grid_column = i % columns       
+        grid_column = i % columns
         top = gap + grid_row * (cell_height + gap)
         left = gap + grid_column * (cell_width + gap)
         result[top:top+src.shape[0], left:left+src.shape[1]] = src
     return result
-          
