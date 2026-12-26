@@ -67,7 +67,17 @@ def auto_contrast(image):
         and the largest 255. A channel in which all values are equal (max == min) stays unchanged.
         Use keepdims or broadcasting, no loop over the channels.
     """
-    raise NotImplementedError
+    min_image = image.min(axis=(0, 1), keepdims=True)
+    max_image = image.max(axis=(0, 1), keepdims=True)
+    image_range = max_image - min_image
+
+    is_constant = image_range == 0
+    safe_range = np.where(is_constant, 1, image_range)
+
+    new_image = (image - min_image) / safe_range * 255
+    result = np.where(is_constant, image, np.round(new_image))
+
+    return result.astype(np.uint8)
 
 
 def difference(a, b):
@@ -81,7 +91,13 @@ def difference(a, b):
     Raises
         ValueError if the shapes differ.
     """
-    raise NotImplementedError
+    if a.shape != b.shape:
+        raise ValueError("Shape mismatch")
+
+    diff = a.astype(np.int16) - b.astype(np.int16)
+    absolute_diff = np.abs(diff)
+    result = absolute_diff.mean().round(2)
+    return float(result)
 
 
 def brightest_block(grey, size):
@@ -121,4 +137,20 @@ def brightest_block(grey, size):
     Raises
         ValueError if size < 1, or if the image is smaller than one block (size > h or size > w).
     """
-    raise NotImplementedError
+    h, w = grey.shape
+
+    if size < 1 or size > h or size > w:
+        raise ValueError("Invalid block size")
+
+    rows = h // size
+    columns = w // size
+
+    cropped = grey[:rows * size, :columns * size]
+    blocks = cropped.reshape(rows, size, columns, size)
+
+    means = blocks.mean(axis=(1, 3))
+
+    index = np.argmax(means)
+    row, column = np.unravel_index(index, means.shape)
+
+    return int(row), int(column)
